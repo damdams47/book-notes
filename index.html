@@ -1,0 +1,23 @@
+<!DOCType html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>독후감 기록</title>
+</head>
+<body>
+    <h1>독후감 기록</h1>
+
+    <form id="note-form">
+        <input id="title" placeholder="제목" required>
+        <input id="author" placeholder="저자">
+        <input id="read-date" type="date">
+        <input id="rating" type="number" min="0" max="100" placeholder="평점 (0-100)">
+        <input id="tags" placeholder="태그 (쉼표로 구분)">
+        <textarea id="body" placeholder="독후감"></textarea>
+        <button type ="submit">저장</button>
+    </form>
+
+    <ul id="note-list"></ul>
+    <script src="app.js"></script>
+</body>
+</html>
