@@ -11,13 +11,14 @@ function saveNotes(notes){
     localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));   
 }
 
+let editingId = null;
 const form = document.getElementById("note-form");
 
 form.addEventListener("submit", function (e) {
-    e.preventDefault();//reload 방지지
+    e.preventDefault();//reload 방지
 
     const note = {//note 변수에 form에 있던 정보를 넣기기
-        id: Date.now(),
+        id: editingId === null ? Date.now() : editingId,
         title: document.getElementById("title").value,
         author: document.getElementById("author").value,
         readDate: document.getElementById("read-date").value,
@@ -30,23 +31,87 @@ form.addEventListener("submit", function (e) {
     };
 
     const notes = loadNotes();//원래 있던 노트 배열 불러오기
-    notes.push(note);//노트 배열에 새로운 노트 저장
-    saveNotes(notes);//로컬 스토리지에 저장
-
-    form.reset();//폼 비우기
+    if(editingId === null) {
+        notes.push(note);//노트 배열에 새로운 노트 저장
+        saveNotes(notes);
+    }else{
+        saveNotes(notes.map(function (n) { return n.id === editingId ? note : n; }));
+    }
+    resetForm();
     render();
 });
 
+function deleteNote(id){
+    const notes = loadNotes().filter(function (n){
+        return n.id !== id;
+    });
+
+    saveNotes(notes);
+
+    if (editingId === id) {
+        resetForm();
+    }
+    render();
+}
+
+function startEdit(note){
+    document.getElementById("title").value = note.title;
+    document.getElementById("author").value = note.author;
+    document.getElementById("read-date").value = note.readDate;
+    document.getElementById("rating").value = note.rating;
+    document.getElementById("body").value = note.body;
+    document.getElementById("tags").value = note.tags.join(", ");
+
+    editingId = note.id;
+    form.querySelector("button[type=submit]").textContent = "수정 저장";
+}
+
 function render(){
+
     const list = document.getElementById("note-list");//list라는 상수를 노트 리스트라고 정의하기기
     list.innerHTML = "";//리스트 상수 비우기기
 
-    const notes = loadNotes();//
+    const keyword = document.getElementById("search").value.trim().toLowerCase();
+
+    const notes = loadNotes().filter(function(note){
+        const text = (note.title + " " + note.author + " " + note.tags.join(" ")).toLowerCase()
+        return text.includes(keyword);
+    });
+
     notes.forEach(function (note) {
         const li = document.createElement("li");
         li.textContent = note.title + " — " + note.author + " (" + note.rating + "점)";
+        const delBtn = document.createElement("button");
+        delBtn.textContent = "삭제";
+        delBtn.addEventListener("click", function () {
+            deleteNote(note.id);
+        });
+        const editBtn = document.createElement("button");
+        editBtn.textContent = "수정";
+        editBtn.addEventListener("click", function(){
+            startEdit(note);
+        });
+
+        li.appendChild(editBtn);
+        li.appendChild(delBtn);
         list.appendChild(li);
     });
 }
+
+function resetForm(){
+    editingId = null;
+    form.reset();
+    form.querySelector("button[type=submit]").textContent = "저장";
+}
+
+function deleteAll(){
+    if (!confirm("독후감을 전부 삭제할까요? 되돌릴 수 없어요.")) return;
+    saveNotes([]);
+    resetForm();
+    render();
+}
+
+document.getElementById("search").addEventListener("input", render);
+document.getElementById("delete-all").addEventListener("click", deleteAll);
 
 render();
