@@ -61,6 +61,7 @@ function startEdit(note){
     document.getElementById("rating").value = note.rating;
     document.getElementById("body").value = note.body;
     document.getElementById("tags").value = note.tags.join(", ");
+    document.getElementById("edit-cancel").hidden = false;
 
     editingId = note.id;
     form.querySelector("button[type=submit]").textContent = "수정 저장";
@@ -78,7 +79,7 @@ function render(){
         return text.includes(keyword);//키워드가 있는지 없는지를 알려주기 위해 t/f를 반환한다. 
     });
 
-    let sortKey = document.getElementById("sort").value;
+    const sortKey = document.getElementById("sort").value;
 
     if(sortKey === "title"){//제목순
         notes.sort( (a,b) => a.title.localeCompare(b.title) ); 
@@ -111,6 +112,7 @@ function render(){
 function resetForm(){
     editingId = null;
     form.reset();
+    document.getElementById("edit-cancel").hidden = true;
     form.querySelector("button[type=submit]").textContent = "저장";
 }
 
@@ -124,5 +126,8 @@ function deleteAll(){
 document.getElementById("search").addEventListener("input", render);
 document.getElementById("delete-all").addEventListener("click", deleteAll);
 document.getElementById("sort").addEventListener("change", render);
+document.getElementById("edit-cancel").addEventListener("click", function(){
+    resetForm();
+});
 
 render();
