@@ -68,15 +68,25 @@ function startEdit(note){
 
 function render(){
 
-    const list = document.getElementById("note-list");//list라는 상수를 노트 리스트라고 정의하기기
-    list.innerHTML = "";//리스트 상수 비우기기
+    const list = document.getElementById("note-list");//list라는 상수를 노트 리스트라고 정의하기
+    list.innerHTML = "";//리스트 상수 비우기
 
     const keyword = document.getElementById("search").value.trim().toLowerCase();
 
-    const notes = loadNotes().filter(function(note){
+    const notes = loadNotes().filter(function(note){//
         const text = (note.title + " " + note.author + " " + note.tags.join(" ")).toLowerCase()
-        return text.includes(keyword);
+        return text.includes(keyword);//키워드가 있는지 없는지를 알려주기 위해 t/f를 반환한다. 
     });
+
+    let sortKey = document.getElementById("sort").value;
+
+    if(sortKey === "title"){//제목순
+        notes.sort( (a,b) => a.title.localeCompare(b.title) ); 
+    }else if(sortKey === "rating"){//평점순
+        notes.sort( (a, b) => b.rating - a.rating);//b가 a보다 더 크면 먼저 오도록 함. 
+    }else if(sortKey === "date"){//날짜순
+        notes.sort( (a, b) => b.readDate.localeCompare(a.readDate) );//최신순
+    }
 
     notes.forEach(function (note) {
         const li = document.createElement("li");
@@ -113,5 +123,6 @@ function deleteAll(){
 
 document.getElementById("search").addEventListener("input", render);
 document.getElementById("delete-all").addEventListener("click", deleteAll);
+document.getElementById("sort").addEventListener("change", render);
 
 render();
