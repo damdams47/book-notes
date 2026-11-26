@@ -74,10 +74,28 @@ function render(){
 
     const keyword = document.getElementById("search").value.trim().toLowerCase();
 
-    const notes = loadNotes().filter(function(note){//
+    const allNotes = loadNotes();//전체 독후감 노트
+    
+    if(allNotes.length === 0){
+        const emptyMSg = document.createElement("li");
+        emptyMSg.textContent = "독후감 노트가 없습니다.";
+        list.appendChild(emptyMSg);
+        return;
+    }
+
+    const notes = allNotes.filter(function(note){//
         const text = (note.title + " " + note.author + " " + note.tags.join(" ")).toLowerCase()
         return text.includes(keyword);//키워드가 있는지 없는지를 알려주기 위해 t/f를 반환한다. 
     });
+
+    if(notes.length === 0){
+        const emptyMSg = document.createElement("li");
+        emptyMSg.textContent = "검색한 독후감 노트가 없습니다.";
+        list.appendChild(emptyMSg);
+        return;
+    }
+
+
 
     const sortKey = document.getElementById("sort").value;
 
