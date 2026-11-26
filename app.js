@@ -19,8 +19,8 @@ form.addEventListener("submit", function (e) {
 
     const note = {//note 변수에 form에 있던 정보를 넣기기
         id: editingId === null ? Date.now() : editingId,
-        title: document.getElementById("title").value,
-        author: document.getElementById("author").value,
+        title: document.getElementById("title").value.trim(),
+        author: document.getElementById("author").value.trim(),
         readDate: document.getElementById("read-date").value,
         rating: Number(document.getElementById("rating").value),
         tags: document.getElementById("tags").value
@@ -76,7 +76,7 @@ function render(){
 
     const allNotes = loadNotes();//전체 독후감 노트
     
-    if(allNotes.length === 0){
+    if(allNotes.length === 0){//저장된 전체 독후감 노트가 0개일 때
         const emptyMSg = document.createElement("li");
         emptyMSg.textContent = "독후감 노트가 없습니다.";
         list.appendChild(emptyMSg);
@@ -88,7 +88,7 @@ function render(){
         return text.includes(keyword);//키워드가 있는지 없는지를 알려주기 위해 t/f를 반환한다. 
     });
 
-    if(notes.length === 0){
+    if(notes.length === 0){//검색 후 결과에 나오는 독후감 노트의 수가 0일 때 
         const emptyMSg = document.createElement("li");
         emptyMSg.textContent = "검색한 독후감 노트가 없습니다.";
         list.appendChild(emptyMSg);
@@ -141,11 +141,29 @@ function deleteAll(){
     render();
 }
 
+function toObsidian(note){
+
+    const titleLine = "title: \"" + note.title + "\"\n";
+    const authorLine = "author: \"" + note.author + "\"\n";
+    const readDateLine = "read_date: " + note.readDate + "\n";
+    const ratingLine = "rating: " + note.rating + "\n";
+
+    let editedTags = [];
+
+    for(let i = 0; i < note.tags.length; i++){
+        editedTags.push(note.tags[i].split(" ").join("-"));
+    }
+
+
+    const tagsLine = "tags: [" + editedTags.join(", ") + "]\n";
+    const bodyLine = note.body;
+
+    return "---\n" + titleLine + authorLine + readDateLine + ratingLine + tagsLine + "---\n" + bodyLine + "\n";
+}
+
 document.getElementById("search").addEventListener("input", render);
 document.getElementById("delete-all").addEventListener("click", deleteAll);
 document.getElementById("sort").addEventListener("change", render);
-document.getElementById("edit-cancel").addEventListener("click", function(){
-    resetForm();
-});
+document.getElementById("edit-cancel").addEventListener("click", resetForm);//인자가 없으니 굳이 function으로 감쌀 필요 없음. 
 
 render();
