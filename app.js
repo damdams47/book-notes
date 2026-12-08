@@ -120,9 +120,15 @@ function render(){
         editBtn.addEventListener("click", function(){
             startEdit(note);
         });
+        const downloadBtn = document.createElement("button");
+        downloadBtn.textContent = "다운로드";
+        downloadBtn.addEventListener("click", function(){
+            downloadNote(note);
+        });
 
         li.appendChild(editBtn);
         li.appendChild(delBtn);
+        li.appendChild(downloadBtn);
         list.appendChild(li);
     });
 }
@@ -161,9 +167,20 @@ function toObsidian(note){
     return "---\n" + titleLine + authorLine + readDateLine + ratingLine + tagsLine + "---\n" + bodyLine + "\n";
 }
 
+
+function downloadNote(note){
+    const blob = new Blob([toObsidian(note)], { type: "text/markdown"});
+    const url = URL.createObjectURL(blob);
+    const a  = document.createElement("a");
+    a.href = url; 
+    a.download = note.title + ".md";
+    a.click();//a는 유저의 화면에 뜨지 않으므로 코드가 a를 클릭하게 해야한다. 
+    URL.revokeObjectURL(url);
+}
+
 document.getElementById("search").addEventListener("input", render);
 document.getElementById("delete-all").addEventListener("click", deleteAll);
 document.getElementById("sort").addEventListener("change", render);
-document.getElementById("edit-cancel").addEventListener("click", resetForm);//인자가 없으니 굳이 function으로 감쌀 필요 없음. 
+document.getElementById("edit-cancel").addEventListener("click", resetForm);//따로 넘길 값이 없어 function으로 감쌀 필요가 없음
 
 render();
