@@ -17,16 +17,28 @@ const form = document.getElementById("note-form");
 form.addEventListener("submit", function (e) {
     e.preventDefault();//reload 방지
 
+    let tags = document.getElementById("tags").value
+            .split(",")
+            .map(function(t) {return t.trim(); })
+            .filter(function (t) {return t !== "";});//태그들을 array 안으로 trim 해서 넣어준다. 
+
+    const badTags = tags.filter(function(t){
+        return /^\d+$/.test(t);
+    });//정규식 개쩌는데...? 겁나 편리하고 자주 쓰일듯
+
+    if(badTags.length > 0){
+        alert("태그에 숫자만 기입하지 마시오");
+        return;
+    }
+        
+
     const note = {//note 변수에 form에 있던 정보를 넣기기
         id: editingId === null ? Date.now() : editingId,
         title: document.getElementById("title").value.trim(),
         author: document.getElementById("author").value.trim(),
         readDate: document.getElementById("read-date").value,
         rating: Number(document.getElementById("rating").value),
-        tags: document.getElementById("tags").value
-            .split(",")
-            .map(function(t) {return t.trim(); })
-            .filter(function (t) {return t !== "";}),
+        tags: tags,
         body: document.getElementById("body").value
     };
 
