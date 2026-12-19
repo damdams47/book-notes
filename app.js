@@ -160,7 +160,8 @@ function deleteAll(){
 }
 
 function backslash(word){
-    return word.split("\"").join("\\\"");//역슬래쉬로 quotation mark를 escape 해야한다. 백슬래쉬 하나는 백슬래쉬 하나를 escape하는데 쓰이고 다른 하나는 quotation mark를 escape 하는데 쓰인다.
+    let newWord = word.split("\\").join("\\\\");
+    return newWord.split("\"").join("\\\"");//역슬래쉬로 quotation mark를 escape 해야한다. 백슬래쉬 하나는 백슬래쉬 하나를 escape하는데 쓰이고 다른 하나는 quotation mark를 escape 하는데 쓰인다.
 }
 
 function toObsidian(note){
